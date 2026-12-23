@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" role="img" aria-label="Mensagens de WhatsApp, Instagram e e-mail chegam pelas funções do Supabase ao banco; a equipe usa o NossoCRM na Vercel, que lê o banco e pede ajuda à IA Google Gemini">
+  <style>
+    .box{fill:#f6f8fa;stroke:#d0d7de}.acc{fill:#ddf4ff;stroke:#54aeff}.ok{fill:#dafbe1;stroke:#4ac26b}.t{fill:#1f2328;font:600 16px system-ui,sans-serif}.s{fill:#59636e;font:13px system-ui,sans-serif}.l{stroke:#8c959f;stroke-width:2;fill:none}
+    @media (prefers-color-scheme: dark){.box{fill:#161b22;stroke:#30363d}.acc{fill:#0c2d6b;stroke:#1f6feb}.ok{fill:#0f3d1e;stroke:#2ea043}.t{fill:#e6edf3}.s{fill:#9198a1}.l{stroke:#6e7681}}
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c959f"/></marker></defs>
+
+  <rect class="box" x="10" y="30" width="230" height="70" rx="12"/>
+  <text class="t" x="125" y="61" text-anchor="middle">Seus clientes</text>
+  <text class="s" x="125" y="82" text-anchor="middle">WhatsApp, Instagram, e-mail</text>
+  <path class="l" d="M240 65H322" marker-end="url(#a)"/>
+  <rect class="box" x="325" y="30" width="230" height="70" rx="12"/>
+  <text class="t" x="440" y="61" text-anchor="middle">Funções do Supabase</text>
+  <text class="s" x="440" y="82" text-anchor="middle">recebem as mensagens</text>
+  <path class="l" d="M555 65H637" marker-end="url(#a)"/>
+  <rect class="ok" x="640" y="30" width="230" height="70" rx="12"/>
+  <text class="t" x="755" y="61" text-anchor="middle">Banco Supabase</text>
+  <text class="s" x="755" y="82" text-anchor="middle">contatos, negócios, conversas</text>
+
+  <rect class="box" x="10" y="160" width="230" height="70" rx="12"/>
+  <text class="t" x="125" y="191" text-anchor="middle">Sua equipe</text>
+  <text class="s" x="125" y="212" text-anchor="middle">no navegador</text>
+  <path class="l" d="M240 195H322" marker-end="url(#a)"/>
+  <rect class="acc" x="325" y="160" width="230" height="70" rx="12"/>
+  <text class="t" x="440" y="191" text-anchor="middle">NossoCRM</text>
+  <text class="s" x="440" y="212" text-anchor="middle">hospedado na Vercel</text>
+  <path class="l" d="M555 180C640 180 700 160 740 103" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path class="l" d="M555 210H637" marker-start="url(#a)" marker-end="url(#a)"/>
+  <rect class="box" x="640" y="175" width="230" height="70" rx="12"/>
+  <text class="t" x="755" y="206" text-anchor="middle">Google Gemini</text>
+  <text class="s" x="755" y="227" text-anchor="middle">a IA, com a sua chave</text>
+</svg>

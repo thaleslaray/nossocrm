@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # S6 — Outbound Ativo (prospecção)
-# Fluxo: Thales envia via Evolution → Dany recebe e responde via Z-API →
+# Fluxo: Atendente envia via Evolution → Lead recebe e responde via Z-API →
 #        Evolution dispara webhook inbound → AI processa e responde
 #
 # Este cenário inicia com conversa outbound-first (CRM aborda o lead),
@@ -12,8 +12,8 @@ S6_MSG_TEXT="Olá! Somos da equipe NossoCRM. Vi que você se interessou pelo nos
 S6_REPLY_TEXT="Oi! Claro, pode falar. Estou interessada sim. [SIM-S6-REPLY-${TEST_RUN_ID}]"
 
 echo ""
-echo "  Thales envia mensagem ativa para Dany via Evolution API..."
-S6_SEND_RESULT=$(evolution_send "${DANY_PHONE:1}" "$S6_MSG_TEXT")  # remove leading +
+echo "  Atendente envia mensagem ativa para o lead via Evolution API..."
+S6_SEND_RESULT=$(evolution_send "${LEAD_PHONE:1}" "$S6_MSG_TEXT")  # remove leading +
 S6_OUT_MSG_ID=$(echo "$S6_SEND_RESULT" | jq -r '.key.id // empty')
 echo "  Evolution messageId: $S6_OUT_MSG_ID"
 
@@ -30,11 +30,11 @@ if [ -n "$S6_OUT_MSG_ID" ]; then
   "instance": "nossocrm-dev",
   "data": {
     "key": {
-      "remoteJid": "$DANY_PHONE_JID",
+      "remoteJid": "$LEAD_PHONE_JID",
       "id": "$S6_OUT_MSG_ID",
       "fromMe": true
     },
-    "pushName": "Thales",
+    "pushName": "Atendente",
     "messageType": "conversation",
     "message": { "conversation": $(echo "$S6_MSG_TEXT" | jq -Rs .) },
     "messageTimestamp": $(date +%s)
@@ -48,7 +48,7 @@ sleep 8
 
 # --- Verificar conversa criada pelo outbound ---
 S6_CONV=$(supabase_first "messaging_conversations" \
-  "channel_id=eq.${EVOLUTION_CHANNEL_ID}&external_contact_id=eq.${DANY_PHONE_ENCODED}")
+  "channel_id=eq.${EVOLUTION_CHANNEL_ID}&external_contact_id=eq.${LEAD_PHONE_ENCODED}")
 S6_CONV_ID=$(echo "$S6_CONV" | jq -r '.id // empty')
 assert_not_empty "S6.1 Conversa criada (outbound-initiated)" "$S6_CONV_ID"
 export S6_CONV_ID
@@ -60,10 +60,10 @@ assert_gt "S6.2 Mensagem outbound salva" "0" "$S6_OUTBOUND_COUNT"
 assert_equals "S6.3 last_message_direction = outbound" \
   "outbound" "$(echo "$S6_CONV" | jq -r '.last_message_direction // empty')"
 
-# --- Dany responde via Z-API ---
+# --- Lead responde via Z-API ---
 echo ""
-echo "  Dany responde via Z-API..."
-S6_ZAPI_RESULT=$(zapi_send "55${THALES_PHONE:3}" "$S6_REPLY_TEXT")
+echo "  Lead responde via Z-API..."
+S6_ZAPI_RESULT=$(zapi_send "${BUSINESS_PHONE#+}" "$S6_REPLY_TEXT")
 S6_REPLY_MSG_ID=$(echo "$S6_ZAPI_RESULT" | jq -r '.messageId // empty')
 echo "  Z-API messageId: $S6_REPLY_MSG_ID"
 
@@ -78,11 +78,11 @@ evolution_webhook_send "$(cat <<EOF
   "instance": "nossocrm-dev",
   "data": {
     "key": {
-      "remoteJid": "$DANY_PHONE_JID",
+      "remoteJid": "$LEAD_PHONE_JID",
       "id": "$S6_REPLY_ID",
       "fromMe": false
     },
-    "pushName": "Dany Couto",
+    "pushName": "Lead de Teste",
     "messageType": "conversation",
     "message": { "conversation": $(echo "$S6_REPLY_TEXT" | jq -Rs .) },
     "messageTimestamp": $(date +%s)
@@ -91,19 +91,19 @@ evolution_webhook_send "$(cat <<EOF
 EOF
 )" > /dev/null
 
-echo "  Aguardando AI processar resposta da Dany (${AI_WAIT}s)..."
+echo "  Aguardando AI processar resposta do lead (${AI_WAIT}s)..."
 sleep "$AI_WAIT"
 
-# --- Verificar reply da Dany ---
+# --- Verificar reply do lead ---
 S6_INBOUND_COUNT=$(supabase_count "messaging_messages" \
   "conversation_id=eq.${S6_CONV_ID}&direction=eq.inbound")
-assert_gt "S6.4 Dany respondeu (inbound salvo)" "0" "$S6_INBOUND_COUNT"
+assert_gt "S6.4 Lead respondeu (inbound salvo)" "0" "$S6_INBOUND_COUNT"
 
-# --- Verificar AI respondeu à Dany ---
+# --- Verificar AI respondeu ao lead ---
 S6_AI_OUTBOUND=$(supabase_count "messaging_messages" \
   "conversation_id=eq.${S6_CONV_ID}&direction=eq.outbound")
-# Outbound agora deve ter: mensagem original do Thales + resposta da AI
-assert_gt "S6.5 AI respondeu à Dany (outbound > 1)" "1" "$S6_AI_OUTBOUND"
+# Outbound agora deve ter: mensagem original do Atendente + resposta da AI
+assert_gt "S6.5 AI respondeu ao lead (outbound > 1)" "1" "$S6_AI_OUTBOUND"
 
 S6_AI_ACTION=$(supabase_field "ai_conversation_log" \
   "conversation_id=eq.${S6_CONV_ID}&order=created_at.desc" "action_taken")

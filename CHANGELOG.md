@@ -7,17 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-- (Upcoming features will appear here)
+### Security
+- Ninguém vira administrador nem troca de organização sozinho. **Quem já instalou precisa rodar** `supabase/migrations/20261223000000_fix_profile_escalation.sql`.
+- Cada usuário vê só a própria organização; só o administrador altera.
+- Instalação pelo assistente: contatos, negócios, demais tabelas, arquivos dos negócios e perfis separados por organização. Só o administrador lê convites.
+- Cadastro aberto desligado no `supabase/config.toml` (em projeto hospedado, desligue no painel).
+- Credenciais, telefones e e-mail reais retirados do código.
+- Next.js e outras dependências atualizadas.
 
 ### Changed
-- (Upcoming changes will appear here)
-
-### Fixed
-- (Upcoming fixes will appear here)
-
-### Removed
-- (Upcoming removals will appear here)
+- README reorganizado; arquivos de contribuição e segurança.
 
 ---
 

@@ -789,7 +789,7 @@ async function handleConnectionUpdate(
 
 /**
  * Fetch the WhatsApp phone number connected to an Evolution instance.
- * Returns "+REMOVIDO" style string, or null on failure.
+ * Returns "+5511900000000" style string, or null on failure.
  */
 async function fetchEvolutionPhone(
   credentials: Record<string, string>
@@ -806,7 +806,7 @@ async function fetchEvolutionPhone(
 
     const data = await res.json() as Array<{ ownerJid?: string; instance?: { owner?: string } }>;
     // Evolution v2 uses ownerJid at root level; older versions use instance.owner
-    const owner = data[0]?.ownerJid ?? data[0]?.instance?.owner; // e.g. "REMOVIDO@s.whatsapp.net"
+    const owner = data[0]?.ownerJid ?? data[0]?.instance?.owner; // e.g. "5511900000000@s.whatsapp.net"
     if (!owner) return null;
 
     const digits = owner.split("@")[0].replace(/\D/g, "");

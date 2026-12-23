@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# S4 — Outbound do Celular (Thales responde via WhatsApp real)
+# S4 — Outbound do Celular (Atendente responde via WhatsApp real)
 # Valida: fromMe=true salva como outbound, sem acionar AI
 # Pré-condição: S1_CONV_ID exportado
 # =============================================================================
@@ -15,8 +15,8 @@ S4_AI_LOG_BEFORE=$(supabase_count "ai_conversation_log" \
 
 S4_MSG_ID="FROMME_${TEST_RUN_ID}"
 
-echo "  Simulando Thales respondendo do celular (fromMe=true)..."
-evolution_fromme_send "Olá! Aqui é o Thales, vou te atender agora. [S4-${TEST_RUN_ID}]"
+echo "  Simulando Atendente respondendo do celular (fromMe=true)..."
+evolution_fromme_send "Olá! Aqui é o Atendente, vou te atender agora. [S4-${TEST_RUN_ID}]"
 sleep "$WEBHOOK_WAIT"
 
 # --- Mensagem salva como outbound ---

@@ -2,7 +2,11 @@ import fs from 'fs';
 import path from 'path';
 import { Client } from 'pg';
 
-const SCHEMA_PATH = path.resolve(process.cwd(), 'supabase/migrations/20251201000000_schema_init.sql');
+/** Arquivos que o instalador aplica, em ordem. */
+export const INSTALLER_MIGRATIONS = [
+  '20251201000000_schema_init.sql',
+  '20261223000000_fix_profile_escalation.sql',
+];
 
 function needsSsl(connectionString: string) {
   return !/sslmode=disable/i.test(connectionString);
@@ -105,7 +109,9 @@ async function waitForStorageReady(client: Client, opts?: { timeoutMs?: number; 
  * Função pública `runSchemaMigration` do projeto.
  */
 export async function runSchemaMigration(dbUrl: string) {
-  const schemaSql = fs.readFileSync(SCHEMA_PATH, 'utf8');
+  const migrations = INSTALLER_MIGRATIONS.map((file) =>
+    fs.readFileSync(path.resolve(process.cwd(), 'supabase/migrations', file), 'utf8')
+  );
   const normalizedDbUrl = stripSslModeParam(dbUrl);
 
   const createClient = () =>
@@ -121,7 +127,9 @@ export async function runSchemaMigration(dbUrl: string) {
   try {
     // Never "skip" Storage. We wait until it's ready, then run migrations.
     await waitForStorageReady(client);
-    await client.query(schemaSql);
+    for (const sql of migrations) {
+      await client.query(sql);
+    }
   } finally {
     await client.end();
   }

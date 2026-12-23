@@ -109,16 +109,6 @@ export async function POST(req: Request) {
 
             if (board?.organization_id) {
                 organizationId = board.organization_id;
-
-                // Best-effort: persistir no profile para corrigir de vez.
-                const { error: updateProfileError } = await supabase
-                    .from('profiles')
-                    .update({ organization_id: organizationId, updated_at: new Date().toISOString() })
-                    .eq('id', user.id);
-
-                if (updateProfileError) {
-                    console.warn('[AI Chat] Failed to backfill profile.organization_id:', { message: updateProfileError.message });
-                }
             }
         }
     }

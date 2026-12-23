@@ -57,8 +57,8 @@ echo "╚═══════════════════════�
 # Cleanup antes de S1
 if should_run s1 || [[ "${SCENARIOS[*]}" == "all" ]]; then
   echo ""
-  echo "  [setup] Limpando dados de teste anteriores da Dany..."
-  cleanup_dany
+  echo "  [setup] Limpando dados de teste anteriores do lead..."
+  cleanup_lead
 fi
 
 should_run s1 && run_scenario "S1 — Primeiro Contato" "s1_first_contact.sh"
@@ -70,8 +70,8 @@ should_run s5 && run_scenario "S5 — Status Update" "s5_status_update.sh"
 # S6 roda isolado com cleanup próprio (conversa outbound-initiated)
 if should_run s6; then
   echo ""
-  echo "  [setup S6] Limpando dados de teste anteriores da Dany..."
-  cleanup_dany
+  echo "  [setup S6] Limpando dados de teste anteriores do lead..."
+  cleanup_lead
   run_scenario "S6 — Outbound Ativo (prospecção)" "s6_outbound_active.sh"
 fi
 

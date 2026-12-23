@@ -61,8 +61,10 @@ enable_refresh_token_rotation = true
 # Allows refresh tokens to be reused after expiry, up to the specified interval in seconds.
 # Requires enable_refresh_token_rotation = true.
 refresh_token_reuse_interval = 10
-# Allow/disallow new user signups to your project.
-enable_signup = true
+# Cadastro aberto fica desligado: usuários entram pelo instalador ou por convite
+# (ambos criam a conta pelo servidor). Em projeto hospedado, desligue também em
+# Authentication > Sign In / Providers > "Allow new users to sign up".
+enable_signup = false
 # Allow/disallow anonymous sign-ins to your project.
 enable_anonymous_sign_ins = false
 
