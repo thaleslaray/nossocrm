@@ -1,96 +1,64 @@
-# Release — NossoCRM
-#
-# Triggered when a semantic version tag (vX.Y.Z) is pushed to main branch.
-# Creates a GitHub Release with auto-generated release notes from merged PRs.
-#
-# Usage:
-#   npm run release:prepare    # Analyze commits and suggest version
-#   npm run release:draft      # Preview changelog
-#   npm run release:tag        # Create tag and push
-#   git push origin main
-#   git push origin vX.Y.Z      # This triggers this workflow
-
+# Release automática: ao subir a marca vX.Y.Z, confere a versão do package.json,
+# roda o build e cria a release com a seção da versão do CHANGELOG.
 name: Release
 
 on:
   push:
     tags:
-      - "v*.*.*"
+      - "v*"
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+permissions:
+  contents: write
 
 jobs:
-  # ─── release ──────────────────────────────────────────────────────────────
-  # Create GitHub Release from pushed semantic version tag
   release:
-    name: Create Release
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
-          fetch-depth: 0  # Fetch full history for changelog generation
+          version: 9
 
-      - name: Extract version from tag
-        id: version
-        env:
-          REF_NAME: ${{ github.ref_name }}
-        run: |
-          TAG="${REF_NAME}"
-          VERSION="${TAG#v}"
-          echo "version=${VERSION}" >> $GITHUB_OUTPUT
-          echo "tag=${TAG}" >> $GITHUB_OUTPUT
-          echo "Release version: ${VERSION}"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
 
-      - name: Get previous release
-        id: prev_release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Versão da marca igual à do projeto
         run: |
-          LATEST=$(gh release list --limit 1 --json tagName --jq -r '.[] | .tagName' 2>/dev/null || echo "")
-          if [ -z "$LATEST" ]; then
-            PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
-          else
-            PREV_TAG="${LATEST}"
-          fi
-          echo "previous_tag=${PREV_TAG}" >> $GITHUB_OUTPUT
-
-      - name: Extract changelog for version
-        id: changelog
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          if [ -f "CHANGELOG.md" ]; then
-            # Extract section from ## [VERSION] to next ## [
-            # Using a safe shell command to avoid injection
-            awk "/^## \[${VERSION}\]/,/^## \[/" CHANGELOG.md | head -n -1 > /tmp/changelog.txt
-            if [ -s /tmp/changelog.txt ]; then
-              # Convert to GitHub Actions multiline format
-              {
-                echo 'NOTES<<EOF'
-                cat /tmp/changelog.txt
-                echo 'EOF'
-              } >> $GITHUB_ENV
-            fi
+          marca="${GITHUB_REF_NAME#v}"
+          versao="$(node -p "require('./package.json').version")"
+          echo "marca=$marca versao=$versao"
+          if [ "$marca" != "$versao" ]; then
+            echo "::error::A marca $GITHUB_REF_NAME não bate com a versão do package.json ($versao)."
+            exit 1
           fi
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v1
-        with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          name: Release ${{ steps.version.outputs.version }}
-          body: |
-            ${{ env.NOTES }}
-
-            ---
-
-            **Full Diff**: https://github.com/${{ github.repository }}/compare/${{ steps.prev_release.outputs.previous_tag }}...${{ steps.version.outputs.tag }}
-          draft: false
-          prerelease: false
+      - name: Build
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Valores só para o build passar; os reais ficam na Vercel.
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_exemplo
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Texto da versão (CHANGELOG)
+        run: |
+          mkdir -p dist
+          versao="${GITHUB_REF_NAME#v}"
+          awk -v v="$versao" '
+            /^## / { if (dentro) exit; if (index($0, "## " v " ") == 1 || $0 == "## " v || index($0, "## [" v "]") == 1) { dentro = 1; next } }
+            dentro { print }
+          ' CHANGELOG.md > dist/notas.md
+          if ! grep -q '[^[:space:]]' dist/notas.md; then
+            echo "::error::O CHANGELOG.md não tem a seção da versão $versao."
+            exit 1
+          fi
+          cat dist/notas.md
+
+      - name: Criar a release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          name: ${{ github.ref_name }}
+          body_path: dist/notas.md
