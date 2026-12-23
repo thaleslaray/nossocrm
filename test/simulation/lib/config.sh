@@ -13,24 +13,34 @@ if [ -f "$SCRIPT_DIR/../../.env.local" ]; then
   set +a
 fi
 
+# Tudo vem do ambiente (ou do .env.local). Nada de credencial ou telefone no código.
+require_env() {
+  local name
+  for name in "$@"; do
+    if [ -z "${!name:-}" ]; then
+      echo "❌ Defina $name no .env.local ou no ambiente." >&2
+      exit 1
+    fi
+  done
+}
+
 # Supabase
-SUPABASE_URL="${NEXT_PUBLIC_SUPABASE_URL:-https://qokthqpkuhkhntirmmfu.supabase.co}"
+SUPABASE_URL="${NEXT_PUBLIC_SUPABASE_URL:-}"
 SUPABASE_SERVICE_KEY="${SUPABASE_SECRET_KEY:-}"
 
-# Evolution channel
-EVOLUTION_CHANNEL_ID="71686185-922b-41a5-9be9-6ad3b23ef3c6"
-THALES_PHONE="+REMOVIDO"   # Evolution — número do negócio no CRM
+require_env \
+  SUPABASE_URL SUPABASE_SERVICE_KEY \
+  EVOLUTION_CHANNEL_ID BUSINESS_PHONE \
+  ZAPI_INSTANCE_ID ZAPI_TOKEN ZAPI_CLIENT_TOKEN LEAD_PHONE \
+  ORG_ID
 
-# Z-API (Dany — lead/cliente)
-ZAPI_INSTANCE_ID="REMOVIDO"
-ZAPI_TOKEN="REMOVIDO"
-ZAPI_CLIENT_TOKEN="REMOVIDO"
-DANY_PHONE="+REMOVIDO"
-DANY_PHONE_JID="REMOVIDO@s.whatsapp.net"
-DANY_PHONE_ENCODED="${DANY_PHONE/+/%2B}"   # URL-encoded for Supabase REST queries
-
-# Organization
-ORG_ID="01518da8-9d63-4224-b146-163ead73d8cc"
+# EVOLUTION_CHANNEL_ID: id do canal Evolution em messaging_channels
+# BUSINESS_PHONE: número do negócio no CRM (ex.: +5511900000000)
+# ZAPI_*: instância Z-API que faz o papel do lead
+# LEAD_PHONE: número do lead de teste (ex.: +5511900000001)
+# ORG_ID: id da organização de teste
+LEAD_PHONE_JID="${LEAD_PHONE#+}@s.whatsapp.net"
+LEAD_PHONE_ENCODED="${LEAD_PHONE/+/%2B}"   # URL-encoded for Supabase REST queries
 
 # Timings (seconds)
 WEBHOOK_WAIT=${WEBHOOK_WAIT:-5}

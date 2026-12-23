@@ -3,7 +3,7 @@
 > Teste automatizado via `agent-browser` cobrindo CRUD completo em todas as features.
 > Cada seção cria, lê, edita, deleta, e verifica. Screenshot antes/depois de cada operação crítica.
 
-**Credenciais:** `thales@laray.com.br` / `REMOVIDO`
+**Credenciais:** `admin@example.com` / a senha do seu ambiente de teste (nunca grave aqui)
 **URL:** `http://localhost:3000`
 
 ---

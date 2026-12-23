@@ -24,8 +24,8 @@ fi
 S3_OUTBOUND_BEFORE=$(supabase_count "messaging_messages" \
   "conversation_id=eq.${S1_CONV_ID}&direction=eq.outbound")
 
-echo "  Dany pede atendente humano..."
-S3_ZAPI1=$(zapi_send "55${THALES_PHONE:3}" "Quero falar com um atendente humano por favor.")
+echo "  Lead pede atendente humano..."
+S3_ZAPI1=$(zapi_send "${BUSINESS_PHONE#+}" "Quero falar com um atendente humano por favor.")
 S3_MSG_ID1=$(echo "$S3_ZAPI1" | jq -r '.messageId // empty')
 S3_MSG_ID1="${S3_MSG_ID1:-S3_INBOUND1_${TEST_RUN_ID}}"
 
@@ -37,11 +37,11 @@ evolution_webhook_send "$(cat <<EOF
   "instance": "nossocrm-dev",
   "data": {
     "key": {
-      "remoteJid": "$DANY_PHONE_JID",
+      "remoteJid": "$LEAD_PHONE_JID",
       "id": "$S3_MSG_ID1",
       "fromMe": false
     },
-    "pushName": "Dany Couto",
+    "pushName": "Lead de Teste",
     "messageType": "conversation",
     "message": { "conversation": "Quero falar com um atendente humano por favor." },
     "messageTimestamp": $(date +%s)
@@ -52,8 +52,8 @@ EOF
 
 sleep "$AI_WAIT"
 
-echo "  Dany envia segunda mensagem (deve ficar sem resposta da AI)..."
-S3_ZAPI2=$(zapi_send "55${THALES_PHONE:3}" "Alguém pode me atender? Estou aguardando.")
+echo "  Lead envia segunda mensagem (deve ficar sem resposta da AI)..."
+S3_ZAPI2=$(zapi_send "${BUSINESS_PHONE#+}" "Alguém pode me atender? Estou aguardando.")
 S3_MSG_ID2=$(echo "$S3_ZAPI2" | jq -r '.messageId // empty')
 S3_MSG_ID2="${S3_MSG_ID2:-S3_INBOUND2_${TEST_RUN_ID}}"
 
@@ -65,11 +65,11 @@ evolution_webhook_send "$(cat <<EOF
   "instance": "nossocrm-dev",
   "data": {
     "key": {
-      "remoteJid": "$DANY_PHONE_JID",
+      "remoteJid": "$LEAD_PHONE_JID",
       "id": "$S3_MSG_ID2",
       "fromMe": false
     },
-    "pushName": "Dany Couto",
+    "pushName": "Lead de Teste",
     "messageType": "conversation",
     "message": { "conversation": "Alguém pode me atender? Estou aguardando." },
     "messageTimestamp": $(date +%s)
@@ -94,7 +94,7 @@ assert_gt "S3.2 AI registrou handoff no log" "0" "$S3_HANDOFF_LOG"
 S3_OUTBOUND_AFTER=$(supabase_count "messaging_messages" \
   "conversation_id=eq.${S1_CONV_ID}&direction=eq.outbound")
 
-# Após handoff, segunda mensagem da Dany NÃO deve gerar nova resposta
+# Após handoff, segunda mensagem do lead NÃO deve gerar nova resposta
 # outbound_after deve ser igual a outbound_before + 1 (apenas a mensagem do handoff)
 S3_NEW_OUTBOUND=$((S3_OUTBOUND_AFTER - S3_OUTBOUND_BEFORE))
 if [ "$S3_NEW_OUTBOUND" -le 1 ]; then

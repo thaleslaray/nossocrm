@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Cleanup — deleta dados de teste da Dany antes/depois da simulação
+# Cleanup — deleta dados de teste do lead antes/depois da simulação
 # Ordem importa: mensagens → conversas → deals → contato
 # =============================================================================
 
-cleanup_dany() {
-  echo "  [cleanup] Buscando dados da Dany..."
+cleanup_lead() {
+  echo "  [cleanup] Buscando dados do lead..."
 
-  # Find Dany's conversation in Evolution channel
+  # Find Lead's conversation in Evolution channel
   local conv_ids
   conv_ids=$(supabase_query "messaging_conversations" \
-    "channel_id=eq.${EVOLUTION_CHANNEL_ID}&external_contact_id=eq.${DANY_PHONE_ENCODED}&select=id,metadata" \
+    "channel_id=eq.${EVOLUTION_CHANNEL_ID}&external_contact_id=eq.${LEAD_PHONE_ENCODED}&select=id,metadata" \
     | jq -r '.[].id')
 
   for conv_id in $conv_ids; do
@@ -30,10 +30,10 @@ cleanup_dany() {
     echo "  [cleanup] Conversa $conv_id deletada"
   done
 
-  # Delete Dany's contact
+  # Delete Lead's contact
   supabase_delete "contacts" \
-    "phone=eq.${DANY_PHONE_ENCODED}&organization_id=eq.${ORG_ID}"
-  echo "  [cleanup] Contato da Dany deletado"
+    "phone=eq.${LEAD_PHONE_ENCODED}&organization_id=eq.${ORG_ID}"
+  echo "  [cleanup] Contato do lead deletado"
 
   # Delete ai_conversation_log entries for any deleted conversations
   for conv_id in $conv_ids; do

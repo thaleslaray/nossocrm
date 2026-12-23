@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Z-API helpers — envia mensagens do número da Dany (+351)
+# Z-API helpers — envia mensagens do número do lead (lead de teste)
 # =============================================================================
 
 ZAPI_BASE="https://api.z-api.io/instances/${ZAPI_INSTANCE_ID}/token/${ZAPI_TOKEN}"
@@ -40,7 +40,7 @@ evolution_status_update() {
   "data": [
     {
       "key": {
-        "remoteJid": "$DANY_PHONE_JID",
+        "remoteJid": "$LEAD_PHONE_JID",
         "id": "$external_id",
         "fromMe": true
       },
@@ -52,9 +52,9 @@ EOF
 )"
 }
 
-# Send a real message FROM Thales (Evolution) TO a phone number.
+# Send a real message FROM Atendente (Evolution) TO a phone number.
 # Returns the WhatsApp message ID from the API response.
-# Usage: evolution_send "REMOVIDO" "Hello"
+# Usage: evolution_send "5511900000001" "Hello"
 evolution_send() {
   local phone=$1 message=$2
   local creds secret serverUrl instanceName
@@ -72,7 +72,7 @@ evolution_send() {
   echo "$result"
 }
 
-# Simulate outbound message from Thales' phone (fromMe: true)
+# Simulate outbound message from Atendente' phone (fromMe: true)
 evolution_fromme_send() {
   local msg_id="FROMME_${TEST_RUN_ID}" text=$1
   evolution_webhook_send "$(cat <<EOF
@@ -81,11 +81,11 @@ evolution_fromme_send() {
   "instance": "nossocrm-dev",
   "data": {
     "key": {
-      "remoteJid": "$DANY_PHONE_JID",
+      "remoteJid": "$LEAD_PHONE_JID",
       "id": "$msg_id",
       "fromMe": true
     },
-    "pushName": "Thales",
+    "pushName": "Atendente",
     "messageType": "conversation",
     "message": { "conversation": $(echo "$text" | jq -Rs .) },
     "messageTimestamp": $(date +%s)

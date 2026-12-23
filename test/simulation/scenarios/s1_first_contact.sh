@@ -7,9 +7,9 @@
 S1_MSG_TEXT="Oi! Vi o anúncio de vocês e gostaria de saber mais sobre o CRM. [SIM-S1-${TEST_RUN_ID}]"
 
 echo ""
-echo "  Dany envia primeira mensagem para o Evolution..."
+echo "  Lead envia primeira mensagem para o Evolution..."
 # Capture Z-API response to reuse its messageId in the manual fallback (idempotency)
-S1_ZAPI_RESULT=$(zapi_send "55${THALES_PHONE:3}" "$S1_MSG_TEXT")
+S1_ZAPI_RESULT=$(zapi_send "${BUSINESS_PHONE#+}" "$S1_MSG_TEXT")
 S1_MSG_ID=$(echo "$S1_ZAPI_RESULT" | jq -r '.messageId // empty')
 # If Z-API didn't return a messageId, fall back to a unique synthetic ID
 S1_MSG_ID="${S1_MSG_ID:-S1_INBOUND_${TEST_RUN_ID}}"
@@ -28,11 +28,11 @@ evolution_webhook_send "$(cat <<EOF
   "instance": "nossocrm-dev",
   "data": {
     "key": {
-      "remoteJid": "$DANY_PHONE_JID",
+      "remoteJid": "$LEAD_PHONE_JID",
       "id": "$S1_MSG_ID",
       "fromMe": false
     },
-    "pushName": "Dany Couto",
+    "pushName": "Lead de Teste",
     "messageType": "conversation",
     "message": { "conversation": $(echo "$S1_MSG_TEXT" | jq -Rs .) },
     "messageTimestamp": $(date +%s)
@@ -46,7 +46,7 @@ sleep "$AI_WAIT"
 
 # --- Contato ---
 S1_CONTACT_ID=$(supabase_field "contacts" \
-  "phone=eq.${DANY_PHONE_ENCODED}&organization_id=eq.${ORG_ID}" "id")
+  "phone=eq.${LEAD_PHONE_ENCODED}&organization_id=eq.${ORG_ID}" "id")
 assert_not_empty "S1.1 Contato auto-criado" "$S1_CONTACT_ID"
 export S1_CONTACT_ID
 
@@ -55,7 +55,7 @@ assert_not_empty "S1.2 Contato tem nome" "$S1_CONTACT_NAME"
 
 # --- Conversa ---
 S1_CONV=$(supabase_first "messaging_conversations" \
-  "channel_id=eq.${EVOLUTION_CHANNEL_ID}&external_contact_id=eq.${DANY_PHONE_ENCODED}")
+  "channel_id=eq.${EVOLUTION_CHANNEL_ID}&external_contact_id=eq.${LEAD_PHONE_ENCODED}")
 S1_CONV_ID=$(echo "$S1_CONV" | jq -r '.id // empty')
 assert_not_empty "S1.3 Conversa criada" "$S1_CONV_ID"
 export S1_CONV_ID
