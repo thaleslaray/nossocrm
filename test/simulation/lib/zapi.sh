@@ -54,7 +54,7 @@ EOF
 
 # Send a real message FROM Thales (Evolution) TO a phone number.
 # Returns the WhatsApp message ID from the API response.
-# Usage: evolution_send "351911910326" "Hello"
+# Usage: evolution_send "REMOVIDO" "Hello"
 evolution_send() {
   local phone=$1 message=$2
   local creds secret serverUrl instanceName
