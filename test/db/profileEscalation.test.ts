@@ -1,14 +1,8 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { PGlite } from '@electric-sql/pglite';
-import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
-import { unaccent } from '@electric-sql/pglite/contrib/unaccent';
-import { uuid_ossp } from '@electric-sql/pglite/contrib/uuid_ossp';
+import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INSTALLER_MIGRATIONS } from '@/lib/installer/migrations';
-
-const read = (path: string) => readFileSync(resolve(__dirname, '../..', path), 'utf8');
+import { as as runAs, createDb, migrate } from './harness';
 
 const ORG = '00000000-0000-4000-8000-00000000000a';
 const OTHER_ORG = '00000000-0000-4000-8000-00000000000b';
@@ -17,14 +11,7 @@ const MEMBER = '10000000-0000-4000-8000-000000000002';
 
 let db: PGlite;
 
-async function as<T = Record<string, unknown>>(userId: string, sql: string) {
-  await db.exec(`SELECT set_config('request.jwt.claims', '{"sub":"${userId}"}', false); SET ROLE authenticated;`);
-  try {
-    return await db.query<T>(sql);
-  } finally {
-    await db.exec('RESET ROLE');
-  }
-}
+const as = <T = Record<string, unknown>>(userId: string, sql: string) => runAs<T>(db, userId, sql);
 
 async function profile(id: string) {
   const { rows } = await db.query<{ role: string; organization_id: string | null; first_name: string | null }>(
@@ -47,12 +34,8 @@ async function createLikeServer(id: string, email: string, role: string, org: st
 }
 
 beforeAll(async () => {
-  db = new PGlite({ extensions: { pgcrypto, unaccent, uuid_ossp } });
-  await db.exec(read('test/db/supabaseStub.sql'));
-  for (const file of INSTALLER_MIGRATIONS) {
-    // pg_net não existe no PGlite; nada testado aqui faz chamada HTTP.
-    await db.exec(read(`supabase/migrations/${file}`).replace(/^CREATE EXTENSION IF NOT EXISTS pg_net.*$/gm, ''));
-  }
+  db = await createDb();
+  for (const file of INSTALLER_MIGRATIONS) await migrate(db, file);
   await db.query('INSERT INTO public.organizations (id, name) VALUES ($1, $2), ($3, $4)', [ORG, 'A', OTHER_ORG, 'B']);
   await createLikeServer(ADMIN, 'admin@example.com', 'admin', ORG);
   await createLikeServer(MEMBER, 'membro@example.com', 'vendedor', ORG);

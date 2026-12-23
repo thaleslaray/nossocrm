@@ -61,7 +61,7 @@ Também tem contatos e empresas, importação e exportação em CSV e um resumo 
 5. **Ligue a IA**: no CRM, em **Configurações > Central de I.A.**, cole a chave do Google, escolha o modelo e ative.
 
 > [!IMPORTANT]
-> O assistente cria só a base do banco e a correção de segurança. Os recursos de mensagens e outros mais novos precisam dos demais arquivos de `supabase/migrations/`, aplicados em ordem (veja [Limites conhecidos](#limites-conhecidos)).
+> O assistente cria só a base do banco e a correção de segurança (que separa os dados por organização). Os recursos de mensagens e outros mais novos precisam dos demais arquivos de `supabase/migrations/`, aplicados em ordem (veja [Limites conhecidos](#limites-conhecidos)). Depois deles, rode de novo `20261223000000_fix_profile_escalation.sql`.
 
 ## Atualizar uma instalação que já existe
 
@@ -69,7 +69,7 @@ O assistente não reaplica o banco. Quem instalou antes desta correção precisa
 
 1. No Supabase, abrir o **SQL Editor** e rodar `supabase/migrations/20261223000000_fix_profile_escalation.sql`.
 2. Desligar o cadastro aberto (passo 4 acima).
-3. Conferir em **Table Editor > profiles** se só quem deve tem `role = admin`, e apagar contas que você não reconhece. A correção não desfaz o que já foi alterado.
+3. Conferir em **Table Editor > profiles** se só quem deve tem `role = admin`, e apagar contas que você não reconhece. A correção não desfaz o que já foi alterado. Se houver uma organização só, registros antigos sem organização passam para ela.
 
 Depois dela, um usuário criado direto pelo painel do Supabase nasce sem organização. Prefira o convite.
 
@@ -95,7 +95,7 @@ Crie um negócio de R$ 30.000 para a contato Ana.
 
 | Teste | O que prova |
 |---|---|
-| [`test/db`](test/db/profileEscalation.test.ts) | Num Postgres em memória: ninguém vira admin nem troca de organização sozinho |
+| [`test/db`](test/db/profileEscalation.test.ts) | Num Postgres em memória: ninguém vira admin sozinho e uma organização não lê nem altera os dados da outra |
 | [`test/`](test/) e testes ao lado do código | IA, API pública, telas e regras, sem serviços reais |
 | `npm run lint` e `npm run typecheck` | Padrão de código e tipos |
 | [`test/simulation/`](test/simulation/) | Roteiro manual de atendimento com serviços reais; exige as suas variáveis de ambiente |
@@ -139,7 +139,7 @@ docs/         API, webhooks, MCP e notas
 
 - Feito para uma organização por instalação.
 - Credenciais guardadas no banco são legíveis por qualquer usuário da organização.
-- O assistente de instalação aplica só o esquema base e a correção de segurança. A sequência completa de migrations não foi testada do zero.
+- O assistente de instalação aplica só o esquema base e a correção de segurança. A sequência completa de migrations não roda inteira num banco vazio: algumas falham no teste.
 - A correção de segurança foi testada num Postgres em memória, não num projeto Supabase real.
 
 ## Contribuindo
